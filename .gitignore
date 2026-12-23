@@ -1,0 +1,32 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
+# Editor settings
+.vscode/
+
+# Datasets & local artifacts
+data/
+docs/
+misc/
+checkpoints/
+runs/
+GEMINI.md
+colab_train.ipynb
+train_yolo26n_voc.py
+outputs/*
+!outputs/compare_yolo26n_vs_partialdet/
+
+# Model weights & exported engines (keep weights/*.pt)
+*.pt
+*.pth
+*.onnx
+*.engine
+!weights/*.pt

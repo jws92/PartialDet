@@ -1,0 +1,80 @@
+# PartialDet MS COCO 2017 Training Configuration
+
+data:
+  dataset: coco
+  data_dir: data/coco
+  img_size: 640
+  progressive_resizing: true
+  progressive_sizes: [[1, 384], [16, 512], [31, 640]]   # [start_epoch, size] (multiples of 32)
+  workers: 4
+  pin_memory: false
+  samples_per_epoch: 0                                  # 0 = full dataset (e.g. 30000 for ~4x faster epochs)
+  mosaic_prob: 1.0
+  mosaic_warmup: 0
+  mosaic_warmup_prob: 0.0
+  close_mosaic: 10
+  mixup_prob: 0.1
+  erasing_prob: 0.4
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  scale_range: [0.5, 1.5]
+  translate: 0.1
+  fliplr: 0.5
+
+model:
+  dims: [128, 128, 256]
+  depths: [1, 2, 2]
+  kernel_sizes: [3, [5, 9], [7, 11]]
+  exp_ratios: [1.5, 1.67, 1.67]
+  down_exp_ratios: [2.0, 2.0, 4.0]
+  pconv_convs: 2
+  stem_channels: 64
+  pconv_ratio: 0.5
+  partial_ratio: 0.5
+  ls_value: 0.1
+  neck_channels: 256
+  num_heads: 4
+  enc_layers: 1
+  ffn_ratio: 1.5
+  head_convs: 2
+  reg_channels: 96
+  aux_fpn_channels: 96
+  p3_mode: topk
+  p3_channels: 64
+  p3_top_k: 16
+  p3_halo: 2
+
+loss:
+  reg_max: [16, 24]
+  cls_weight: 0.5
+  box_weight: 7.5
+  dfl_weight: 1.5
+  inner_iou_ratio: 0.75
+  aux_weight: 0.3
+  aux_close_weight: 0.1
+  aux_off_epochs: 5
+
+train:
+  pretrained: checkpoints/final_best.pt
+  epochs: 50
+  warmup_epochs: 3
+  batch_size: 32
+  grad_accum: 1
+  lr: 0.002
+  min_lr: 0.00001
+  lr_schedule: wsd
+  stable_ratio: 0.5
+  weight_decay: 0.05
+  ema_decay: 0.999
+  amp: true
+  compile: false
+  compile_mode: default
+  save_dir: checkpoints_coco
+  log_interval: 5
+
+eval:
+  eval_interval: 5
+  conf_thresh: 0.001
+  iou_thresh: 0.6
+  nms_method: nms

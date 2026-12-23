@@ -1,0 +1,78 @@
+# PartialDet Training & Model Configuration
+
+data:
+  dataset: voc           # voc | coco
+  data_dir: data
+  img_size: 640
+  progressive_resizing: true
+  progressive_sizes: [[1, 384], [31, 512], [61, 640]]   # [start_epoch, size] (multiples of 32)
+  workers: 6
+  mosaic_prob: 1.0
+  mosaic_warmup: 5
+  mosaic_warmup_prob: 0.0
+  close_mosaic: 5
+  mixup_prob: 0.15
+  erasing_prob: 0.4
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  scale_range: [0.5, 1.5]
+  translate: 0.1
+  fliplr: 0.5
+
+model:
+  dims: [128, 128, 256]
+  depths: [1, 2, 2]
+  kernel_sizes: [3, [5, 9], [7, 11]]
+  exp_ratios: [1.5, 1.67, 1.67]
+  down_exp_ratios: [2.0, 2.0, 4.0]
+  pconv_convs: 2
+  stem_channels: 64
+  pconv_ratio: 0.5
+  partial_ratio: 0.5
+  ls_value: 0.1
+  neck_channels: 256
+  num_heads: 4
+  enc_layers: 1
+  ffn_ratio: 1.5
+  head_convs: 2
+  reg_channels: 96
+  aux_fpn_channels: 96
+  p3_mode: topk
+  p3_channels: 64
+  p3_top_k: 16
+  p3_halo: 2
+
+loss:
+  reg_max: [16, 24]      # per-slot DFL bins
+  cls_weight: 0.5
+  box_weight: 7.5
+  dfl_weight: 1.5
+  inner_iou_ratio: 0.75  # Inner-CIoU auxiliary box scale (1.0 = standard CIoU)
+  aux_weight: 0.3
+  aux_close_weight: 0.1
+  aux_off_epochs: 5
+
+train:
+  pretrained: ""         # optional warm-start weights (skips shape-mismatched cls heads)
+  epochs: 100
+  warmup_epochs: 3
+  batch_size: 32
+  grad_accum: 1
+  lr: 0.002
+  min_lr: 0.00001
+  lr_schedule: wsd       # cosine | wsd
+  stable_ratio: 0.5
+  weight_decay: 0.05
+  ema_decay: 0.999
+  amp: true
+  compile: false
+  compile_mode: default
+  save_dir: checkpoints
+  log_interval: 5
+
+eval:
+  eval_interval: 5
+  conf_thresh: 0.001
+  iou_thresh: 0.6
+  nms_method: nms        # nms | gaussian | linear
